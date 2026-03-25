@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 활용 역량 진단</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Apple SD Gothic Neo', '맑은 고딕', sans-serif;
+      background: #f0f4f8;
+      color: #333;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: #2c5f9e;
+      color: white;
+      padding: 24px 20px;
+      border-radius: 12px 12px 0 0;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 20px;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      font-size: 13px;
+      opacity: 0.85;
+    }
+
+    .card {
+      background: white;
+      padding: 24px 20px;
+      border-radius: 0 0 12px 12px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #2c5f9e;
+      margin: 28px 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #e8f0fe;
+    }
+
+    .section-title:first-of-type {
+      margin-top: 0;
+    }
+
+    .question {
+      margin-bottom: 22px;
+    }
+
+    .question-text {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+
+    .question-num {
+      color: #2c5f9e;
+      margin-right: 4px;
+    }
+
+    /* 라디오/체크박스 공통 */
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+
+    .option-label:hover {
+      border-color: #2c5f9e;
+      background: #f0f4f8;
+    }
+
+    input[type="radio"]:checked + .option-label,
+    input[type="checkbox"]:checked + .option-label {
+      border-color: #2c5f9e;
+      background: #e8f0fe;
+      font-weight: 600;
+    }
+
+    .radio-wrap, .check-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .radio-wrap label, .check-wrap label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+
+    .radio-wrap label:hover, .check-wrap label:hover {
+      border-color: #2c5f9e;
+      background: #f0f4f8;
+    }
+
+    input[type="radio"], input[type="checkbox"] {
+      accent-color: #2c5f9e;
+      width: 16px;
+      height: 16px;
+    }
+
+    /* 리커트 척도 */
+    .likert {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .likert label {
+      flex: 1;
+      min-width: 50px;
+      text-align: center;
+      padding: 10px 4px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.2s;
+    }
+
+    .likert label:hover {
+      border-color: #2c5f9e;
+      background: #f0f4f8;
+    }
+
+    .likert input[type="radio"] {
+      display: none;
+    }
+
+    .likert input[type="radio"]:checked + span {
+      /* handled by label */
+    }
+
+    .likert label.selected {
+      border-color: #2c5f9e;
+      background: #2c5f9e;
+      color: white;
+      font-weight: 700;
+    }
+
+    .likert-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #888;
+      margin-bottom: 6px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 16px;
+      background: #2c5f9e;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 30px;
+      transition: background 0.2s;
+    }
+
+    .submit-btn:hover {
+      background: #1e4a7e;
+    }
+
+    /* 결과 화면 */
+    #result {
+      display: none;
+    }
+
+    .result-header {
+      background: #2c5f9e;
+      color: white;
+      padding: 24px 20px;
+      border-radius: 12px 12px 0 0;
+      text-align: center;
+    }
+
+    .result-header h2 {
+      font-size: 20px;
+      margin-bottom: 6px;
+    }
+
+    .result-card {
+      background: white;
+      padding: 24px 20px;
+      border-radius: 0 0 12px 12px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+
+    .total-score {
+      text-align: center;
+      padding: 24px;
+      background: #f0f4f8;
+      border-radius: 12px;
+      margin-bottom: 24px;
+    }
+
+    .total-score .score-num {
+      font-size: 52px;
+      font-weight: 900;
+      color: #2c5f9e;
+      line-height: 1;
+    }
+
+    .total-score .score-max {
+      font-size: 18px;
+      color: #888;
+    }
+
+    .total-score .score-label {
+      font-size: 16px;
+      font-weight: 700;
+      margin-top: 8px;
+      color: #333;
+    }
+
+    .level-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 10px;
+    }
+
+    .level-1 { background: #fde8e8; color: #c0392b; }
+    .level-2 { background: #fef3cd; color: #d68910; }
+    .level-3 { background: #d5f5e3; color: #1e8449; }
+    .level-4 { background: #d6eaf8; color: #1a5276; }
+
+    .domain-scores {
+      margin-bottom: 24px;
+    }
+
+    .domain-item {
+      margin-bottom: 16px;
+    }
+
+    .domain-item .domain-name {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .progress-bar {
+      height: 10px;
+      background: #e8f0fe;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #2c5f9e;
+      border-radius: 5px;
+      transition: width 0.6s ease;
+    }
+
+    .usage-summary {
+      background: #f8f9fa;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .usage-summary h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #2c5f9e;
+      margin-bottom: 8px;
+    }
+
+    .retry-btn {
+      width: 100%;
+      padding: 14px;
+      background: white;
+      color: #2c5f9e;
+      border: 2px solid #2c5f9e;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: all 0.2s;
+    }
+
+    .retry-btn:hover {
+      background: #f0f4f8;
+    }
+
+    .notice {
+      font-size: 12px;
+      color: #888;
+      text-align: center;
+      margin-top: 16px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+<!-- 설문 화면 -->
+<div class="container" id="survey">
+  <div class="header">
+    <h1>AI 활용 역량 진단</h1>
+    <p>출처: KISDI(2024) + AILS(Wang et al., 2022) 기반</p>
+  </div>
+  <div class="card">
+
+    <!-- A. 활용 경험 (KISDI) -->
+    <div class="section-title">A. AI 활용 경험</div>
+
+    <div class="question">
+      <div class="question-text"><span class="question-num">Q1.</span> 생성형 AI(챗GPT, 클로바X 등)를 사용해본 경험이 있습니까?</div>
+      <div class="radio-wrap" id="q1">
+        <label><input type="radio" name="q1" value="있다"> 있다</label>
+        <label><input type="radio" name="q1" value="없다"> 없다</label>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="question-text"><span class="question-num">Q2.</span> 얼마나 자주 사용하십니까?</div>
+      <div class="radio-wrap" id="q2">
+        <label><input type="radio" name="q2" value="거의 매일"> 거의 매일</label>
+        <label><input type="radio" name="q2" value="2~3일에 한 번"> 2~3일에 한 번</label>
+        <label><input type="radio" name="q2" value="주 1회"> 주 1회</label>
+        <label><input type="radio" name="q2" value="2~3주에 한 번"> 2~3주에 한 번</label>
+        <label><input type="radio" name="q2" value="월 1회"> 월 1회</label>
+        <label><input type="radio" name="q2" value="거의 안 씀"> 거의 안 씀 (또는 없음)</label>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="question-text"><span class="question-num">Q3.</span> 유료 버전을 사용한 경험이 있습니까?</div>
+      <div class="radio-wrap" id="q3">
+        <label><input type="radio" name="q3" value="현재 유료 사용 중"> 현재 유료 사용 중</label>
+        <label><input type="radio" name="q3" value="이전에 사용"> 이전에 사용한 적 있음</label>
+        <label><input type="radio" name="q3" value="없음"> 없음</label>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="question-text"><span class="question-num">Q4.</span> 사용해본 AI 서비스는? (복수 선택 가능)</div>
+      <div class="check-wrap" id="q4">
+        <label><input type="checkbox" name="q4" value="챗GPT"> 챗GPT (OpenAI)</label>
+        <label><input type="checkbox" name="q4" value="클로바X"> 클로바X (네이버)</label>
+        <label><input type="checkbox" name="q4" value="제미나이"> 제미나이 (구글)</label>
+        <label><input type="checkbox" name="q4" value="코파일럿"> 코파일럿 (마이크로소프트)</label>
+        <label><input type="checkbox" name="q4" value="기타"> 기타</label>
+        <label><input type="checkbox" name="q4" value="없음"> 사용해본 적 없음</label>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="question-text"><span class="question-num">Q5.</span> 주로 어떤 목적으로 사용하십니까? (복수 선택 가능)</div>
+      <div class="check-wrap" id="q5">
+        <label><input type="checkbox" name="q5" value="정보검색"> 정보 검색·요약</label>
+        <label><input type="checkbox" name="q5" value="문서작성"> 문서·보고서 작성</label>
+        <label><input type="checkbox" name="q5" value="번역"> 번역·외국어</label>
+        <label><input type="checkbox" name="q5" value="학습"> 학습·자기계발</label>
+        <label><input type="checkbox" name="q5" value="취미"> 취미·여가</label>
+        <label><input type="checkbox" name="q5" value="없음"> 사용 안 함</label>
+      </div>
+    </div>
+
+    <!-- B. AI 활용 수준 (AILS 5점 척도) -->
+    <div class="section-title">B. AI 활용 수준 (1~5점)</div>
+    <p style="font-size:12px; color:#888; margin-bottom:16px;">1=전혀 그렇지 않다 &nbsp;·&nbsp; 3=보통 &nbsp;·&nbsp; 5=매우 그렇다</p>
+
+    <div id="ails-questions"></div>
+
+    <button class="submit-btn" onclick="submitSurvey()">결과 확인하기</button>
+
+    <p class="notice">※ 응답 내용은 저장되지 않으며 수업 참고용으로만 활용됩니다.</p>
+  </div>
+</div>
+
+<!-- 결과 화면 -->
+<div class="container" id="result">
+  <div class="result-header">
+    <h2>진단 결과</h2>
+    <p>AI 활용 역량 진단 (AILS 기반)</p>
+  </div>
+  <div class="result-card">
+    <div class="total-score">
+      <div class="score-num" id="totalScore">-</div>
+      <div class="score-max">/ 60점</div>
+      <div class="score-label" id="scoreLabel">-</div>
+      <div id="levelBadge"></div>
+    </div>
+
+    <div class="domain-scores">
+      <div class="domain-item">
+        <div class="domain-name"><span>인식 (AI 개념·사례 이해)</span><span id="score-awareness">-/15</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="bar-awareness" style="width:0%"></div></div>
+      </div>
+      <div class="domain-item">
+        <div class="domain-name"><span>활용 (실제 사용 경험·효율)</span><span id="score-usage">-/15</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="bar-usage" style="width:0%"></div></div>
+      </div>
+      <div class="domain-item">
+        <div class="domain-name"><span>평가 (결과물 검토·비교)</span><span id="score-eval">-/15</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="bar-eval" style="width:0%"></div></div>
+      </div>
+      <div class="domain-item">
+        <div class="domain-name"><span>윤리 (책임감 있는 사용)</span><span id="score-ethics">-/15</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="bar-ethics" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <div class="usage-summary" id="usageSummary"></div>
+
+    <button class="retry-btn" onclick="retrySurvey()">다시 하기</button>
+  </div>
+</div>
+
+<script>
+  const ailsQuestions = [
+    { id: 'a1', domain: 'awareness', text: 'Q6. 나는 AI가 무엇인지 알고 있다' },
+    { id: 'a2', domain: 'awareness', text: 'Q7. 나는 AI 기술이 어떻게 작동하는지 기본 개념을 이해하고 있다' },
+    { id: 'a3', domain: 'awareness', text: 'Q8. 나는 내 일상에서 AI가 사용되는 사례를 알고 있다' },
+    { id: 'a4', domain: 'usage', text: 'Q9. 나는 AI 도구를 실제로 사용해본 경험이 있다' },
+    { id: 'a5', domain: 'usage', text: 'Q10. 나는 AI 도구를 내 목적에 맞게 활용할 수 있다' },
+    { id: 'a6', domain: 'usage', text: 'Q11. 나는 AI를 활용해 작업 효율을 높인 경험이 있다' },
+    { id: 'a7', domain: 'eval', text: 'Q12. 나는 AI가 생성한 결과물의 오류나 한계를 판단할 수 있다' },
+    { id: 'a8', domain: 'eval', text: 'Q13. 나는 AI 출력을 무조건 신뢰하지 않고 검토한다' },
+    { id: 'a9', domain: 'eval', text: 'Q14. 나는 AI 도구마다 장단점을 비교할 수 있다' },
+    { id: 'a10', domain: 'ethics', text: 'Q15. 나는 AI 사용에 따른 개인정보·프라이버시 문제를 인식하고 있다' },
+    { id: 'a11', domain: 'ethics', text: 'Q16. 나는 AI의 편향(bias) 문제를 이해하고 있다' },
+    { id: 'a12', domain: 'ethics', text: 'Q17. 나는 AI를 책임감 있게 사용하려고 노력한다' },
+  ];
+
+  const labels = ['전혀\n그렇지\n않다', '그렇지\n않다', '보통', '그렇다', '매우\n그렇다'];
+
+  // AILS 문항 렌더링
+  const container = document.getElementById('ails-questions');
+  ailsQuestions.forEach(q => {
+    const div = document.createElement('div');
+    div.className = 'question';
+    div.innerHTML = `
+      <div class="question-text">${q.text}</div>
+      <div class="likert-labels"><span>전혀 그렇지 않다</span><span>매우 그렇다</span></div>
+      <div class="likert" id="${q.id}">
+        ${[1,2,3,4,5].map(v => `
+          <label id="${q.id}-${v}-label" onclick="selectLikert('${q.id}', ${v})">
+            <input type="radio" name="${q.id}" value="${v}" />
+            ${v}
+          </label>
+        `).join('')}
+      </div>
+    `;
+    container.appendChild(div);
+  });
+
+  function selectLikert(qId, val) {
+    [1,2,3,4,5].forEach(v => {
+      document.getElementById(`${qId}-${v}-label`).classList.remove('selected');
+    });
+    document.getElementById(`${qId}-${val}-label`).classList.add('selected');
+  }
+
+  function submitSurvey() {
+    // AILS 점수 계산
+    const scores = { awareness: 0, usage: 0, eval: 0, ethics: 0 };
+    let missing = false;
+
+    ailsQuestions.forEach(q => {
+      const selected = document.querySelector(`input[name="${q.id}"]:checked`);
+      if (!selected) { missing = true; return; }
+      scores[q.domain] += parseInt(selected.value);
+    });
+
+    if (missing) {
+      alert('Q6~Q17 문항을 모두 응답해주세요.');
+      return;
+    }
+
+    const total = scores.awareness + scores.usage + scores.eval + scores.ethics;
+
+    // KISDI 응답 수집
+    const q1 = document.querySelector('input[name="q1"]:checked');
+    const q2 = document.querySelector('input[name="q2"]:checked');
+    const q3 = document.querySelector('input[name="q3"]:checked');
+    const q4checked = [...document.querySelectorAll('input[name="q4"]:checked')].map(el => el.value);
+    const q5checked = [...document.querySelectorAll('input[name="q5"]:checked')].map(el => el.value);
+
+    // 결과 화면 표시
+    document.getElementById('survey').style.display = 'none';
+    document.getElementById('result').style.display = 'block';
+    window.scrollTo(0, 0);
+
+    // 총점
+    document.getElementById('totalScore').textContent = total;
+
+    // 레벨
+    let level, labelText;
+    if (total <= 25) { level = 1; labelText = '입문 단계 — AI에 막 입문하셨네요'; }
+    else if (total <= 38) { level = 2; labelText = '탐색 단계 — 기본 활용이 가능해요'; }
+    else if (total <= 50) { level = 3; labelText = '활용 단계 — AI를 능숙하게 활용해요'; }
+    else { level = 4; labelText = '심화 단계 — AI 파워유저예요!'; }
+
+    document.getElementById('scoreLabel').textContent = labelText;
+    const badge = document.getElementById('levelBadge');
+    const levelNames = ['', '입문', '탐색', '활용', '심화'];
+    badge.innerHTML = `<span class="level-badge level-${level}">Lv.${level} ${levelNames[level]}</span>`;
+
+    // 영역별 점수
+    const domains = [
+      { key: 'awareness', label: '인식' },
+      { key: 'usage', label: '활용' },
+      { key: 'eval', label: '평가' },
+      { key: 'ethics', label: '윤리' },
+    ];
+    domains.forEach(d => {
+      document.getElementById(`score-${d.key}`).textContent = `${scores[d.key]}/15`;
+      setTimeout(() => {
+        document.getElementById(`bar-${d.key}`).style.width = `${(scores[d.key]/15)*100}%`;
+      }, 100);
+    });
+
+    // KISDI 요약
+    let summary = '<h4>AI 활용 현황</h4>';
+    summary += `<div>사용 경험: <strong>${q1 ? q1.value : '미응답'}</strong></div>`;
+    summary += `<div>사용 빈도: <strong>${q2 ? q2.value : '미응답'}</strong></div>`;
+    summary += `<div>유료 사용: <strong>${q3 ? q3.value : '미응답'}</strong></div>`;
+    if (q4checked.length) summary += `<div>사용 서비스: <strong>${q4checked.join(', ')}</strong></div>`;
+    if (q5checked.length) summary += `<div>활용 목적: <strong>${q5checked.join(', ')}</strong></div>`;
+    document.getElementById('usageSummary').innerHTML = summary;
+  }
+
+  function retrySurvey() {
+    document.getElementById('result').style.display = 'none';
+    document.getElementById('survey').style.display = 'block';
+    window.scrollTo(0, 0);
+  }
+</script>
+</body>
+</html>
